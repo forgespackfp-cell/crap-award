@@ -17,7 +17,7 @@ export default async function Home() {
           <AuthButton />
         </div>
       ) : (
-        <Link href="/auth/email-login" style={{padding:'1rem 2.5rem',background:'linear-gradient(135deg,var(--gold-hi),var(--gold))',color:'#0c0a06',fontWeight:800,borderRadius:3,fontSize:'1rem'}}>
+        <Link href="/login" style={{padding:'1rem 2.5rem',background:'linear-gradient(135deg,var(--gold-hi),var(--gold))',color:'#0c0a06',fontWeight:800,borderRadius:3,fontSize:'1rem'}}>
           ВОЙТИ / РЕГИСТРАЦИЯ
         </Link>
       )}
