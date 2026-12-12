@@ -17,7 +17,7 @@ export default function LoginPage() {
       script.src = 'https://telegram.org/js/telegram-widget.js?22'
       script.async = true
       script.id = 'telegram-widget'
-      script.setAttribute('data-telegram-login', 'crapaward_auth_bot') // Твой бот!
+      script.setAttribute('data-telegram-login', 'crapaward_bot') // Твой бот!
       script.setAttribute('data-size', 'large')
       script.setAttribute('data-onauth', 'onTelegramAuth')
       script.setAttribute('data-request-access', 'write')
