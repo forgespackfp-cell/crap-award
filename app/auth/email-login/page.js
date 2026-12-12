@@ -1,31 +1,42 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+
+// Эта строка запрещает Vercel собирать страницу статически!
+export const dynamic = 'force-dynamic'
 
 export default function EmailLoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const router = useRouter()
+
+  // Ждём пока компонент смонтируется в браузере
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   async function handleLogin(e) {
     e.preventDefault()
+    if (!mounted) return
+    
     setLoading(true)
     setError('')
     
     try {
       const supabase = createClient()
       
-      // Сначала пробуем войти
+      // Пробуем войти
       const { error: signInError } = await supabase.auth.signInWithPassword({ 
         email, 
         password 
       })
 
       if (signInError) {
-        // Если не удалось войти, пробуем зарегистрировать
+        // Если не вышло - регистрируем
         if (signInError.message.includes('Invalid login credentials')) {
           const { error: signUpError } = await supabase.auth.signUp({ 
             email, 
@@ -35,7 +46,6 @@ export default function EmailLoginPage() {
           if (signUpError) {
             setError(signUpError.message)
           } else {
-            // Успешная регистрация - сразу входим
             await supabase.auth.signInWithPassword({ email, password })
             router.refresh()
             router.push('/')
@@ -48,10 +58,15 @@ export default function EmailLoginPage() {
         router.push('/')
       }
     } catch (err) {
-      setError('Произошла ошибка: ' + err.message)
+      setError('Ошибка: ' + err.message)
     } finally {
       setLoading(false)
     }
+  }
+
+  // Пока не смонтировалось - показываем заглушку (чтобы SSR не падал)
+  if (!mounted) {
+    return <div style={{minHeight:'100vh', background:'#0c0a06'}} />
   }
 
   return (
@@ -71,7 +86,7 @@ export default function EmailLoginPage() {
         
         <input 
           type="password" 
-          placeholder="Пароль (минимум 6 символов)" 
+          placeholder="Пароль (мин. 6 символов)" 
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -86,13 +101,9 @@ export default function EmailLoginPage() {
           type="submit" 
           disabled={loading} 
           style={{
-            width:'100%',
-            padding:'0.8rem',
+            width:'100%', padding:'0.8rem',
             background: loading ? '#555' : 'linear-gradient(135deg,#f5c542,#d4a017)',
-            color:'#0c0a06',
-            fontWeight:800,
-            border:'none',
-            borderRadius:4,
+            color:'#0c0a06', fontWeight:800, border:'none', borderRadius:4,
             cursor: loading ? 'not-allowed' : 'pointer'
           }}
         >
@@ -100,7 +111,7 @@ export default function EmailLoginPage() {
         </button>
         
         <p style={{marginTop:'1rem',color:'#9a8c6e',fontSize:'0.8rem',textAlign:'center'}}>
-          Если аккаунта нет — он создастся автоматически
+          Нет аккаунта? Он создастся автоматически
         </p>
       </form>
     </div>
