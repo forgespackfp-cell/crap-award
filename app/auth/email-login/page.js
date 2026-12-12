@@ -3,8 +3,9 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 
-// Эта строка запрещает Vercel собирать страницу статически!
+// ЗАПРЕЩАЕМ статическую генерацию! Эта страница рендерится только в браузере.
 export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export default function EmailLoginPage() {
   const [email, setEmail] = useState('')
@@ -14,7 +15,7 @@ export default function EmailLoginPage() {
   const [mounted, setMounted] = useState(false)
   const router = useRouter()
 
-  // Ждём пока компонент смонтируется в браузере
+  // Ждём монтирования в браузере, чтобы избежать SSR-ошибок
   useEffect(() => {
     setMounted(true)
   }, [])
@@ -64,7 +65,7 @@ export default function EmailLoginPage() {
     }
   }
 
-  // Пока не смонтировалось - показываем заглушку (чтобы SSR не падал)
+  // Пока не смонтировалось - показываем пустой фон (чтобы SSR не падал)
   if (!mounted) {
     return <div style={{minHeight:'100vh', background:'#0c0a06'}} />
   }
