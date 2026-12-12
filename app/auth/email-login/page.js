@@ -3,10 +3,6 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 
-// ЗАПРЕЩАЕМ статическую генерацию! Эта страница рендерится только в браузере.
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
-
 export default function EmailLoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
