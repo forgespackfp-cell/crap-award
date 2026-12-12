@@ -14,31 +14,43 @@ export default function EmailLoginPage() {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const supabase = createClient()
     
-    // Сначала пробуем войти
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+    try {
+      const supabase = createClient()
+      
+      // Сначала пробуем войти
+      const { error: signInError } = await supabase.auth.signInWithPassword({ 
+        email, 
+        password 
+      })
 
-    if (signInError) {
-      // Если не удалось войти, пробуем зарегистрировать
-      if (signInError.message.includes('Invalid login credentials')) {
-        const { error: signUpError } = await supabase.auth.signUp({ email, password })
-        if (signUpError) {
-          setError(signUpError.message)
-          setLoading(false)
+      if (signInError) {
+        // Если не удалось войти, пробуем зарегистрировать
+        if (signInError.message.includes('Invalid login credentials')) {
+          const { error: signUpError } = await supabase.auth.signUp({ 
+            email, 
+            password 
+          })
+          
+          if (signUpError) {
+            setError(signUpError.message)
+          } else {
+            // Успешная регистрация - сразу входим
+            await supabase.auth.signInWithPassword({ email, password })
+            router.refresh()
+            router.push('/')
+          }
         } else {
-          // Успешная регистрация - сразу входим
-          await supabase.auth.signInWithPassword({ email, password })
-          router.refresh()
-          router.push('/')
+          setError(signInError.message)
         }
       } else {
-        setError(signInError.message)
-        setLoading(false)
+        router.refresh()
+        router.push('/')
       }
-    } else {
-      router.refresh()
-      router.push('/')
+    } catch (err) {
+      setError('Произошла ошибка: ' + err.message)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -70,7 +82,20 @@ export default function EmailLoginPage() {
         
         {error && <p style={{color:'#ff4444',marginBottom:'1rem',fontSize:'0.9rem'}}>{error}</p>}
         
-        <button type="submit" disabled={loading} style={{width:'100%',padding:'0.8rem',background:'linear-gradient(135deg,#f5c542,#d4a017)',color:'#0c0a06',fontWeight:800,border:none,borderRadius:4,cursor:'pointer',opacity: loading ? 0.7 : 1}}>
+        <button 
+          type="submit" 
+          disabled={loading} 
+          style={{
+            width:'100%',
+            padding:'0.8rem',
+            background: loading ? '#555' : 'linear-gradient(135deg,#f5c542,#d4a017)',
+            color:'#0c0a06',
+            fontWeight:800,
+            border:'none',
+            borderRadius:4,
+            cursor: loading ? 'not-allowed' : 'pointer'
+          }}
+        >
           {loading ? 'ЗАГРУЗКА...' : 'ВОЙТИ ИЛИ СОЗДАТЬ АККАУНТ'}
         </button>
         
