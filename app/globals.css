@@ -1,0 +1,4 @@
+:root{--bg:#0c0a06;--gold:#d4a017;--gold-hi:#f5c542;--cream:#efe6d0;--dim:#9a8c6e;--line:#2b2314;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--cream);font-family:system-ui,sans-serif;}
+a{color:inherit;text-decoration:none;}
